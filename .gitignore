@@ -1,0 +1,38 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Project artifacts
+artifacts/
+checkpoints/
+logs/
+runs/
+tensorboard/
+*.h5
+*.keras
+*.ckpt
+*.npz
+
+# Datasets cache
+data/cache/
+tensorflow_datasets/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
