@@ -1,56 +1,46 @@
 # TensorFlow Sequence Models
 
-A compact, end-to-end **TensorFlow / Keras** deep-learning project for NLP
-sequence tasks. It trains and compares three encoder architectures on a text
-**classification** task (IMDB sentiment) and ships a token-level **NER**
-variant built on a small self-contained synthetic corpus.
+A TensorFlow / Keras project for NLP sequence tasks. It trains and compares three encoder
+architectures on a text classification task (IMDB sentiment) and includes a token-level NER
+variant built on a small synthetic corpus.
 
-The goal is a clean, reproducible reference implementation that demonstrates:
+What it covers:
 
 - `tf.data` input pipelines with `TextVectorization`, batching and `prefetch`
-- A trainable `Embedding` layer shared across architectures
-- Three encoders compared head-to-head: **BiLSTM**, **GRU**, **Transformer**
-- Training callbacks: `EarlyStopping`, `ModelCheckpoint`, `TensorBoard`
-- Evaluation with a `scikit-learn` classification report and confusion matrix
-
----
+- a trainable `Embedding` layer shared across architectures
+- three encoders compared head-to-head: BiLSTM, GRU, Transformer
+- training callbacks: `EarlyStopping`, `ModelCheckpoint`, `TensorBoard`
+- evaluation with a `scikit-learn` classification report and confusion matrix
 
 ## Architectures compared
 
 | Model | Core block | Key idea |
 |-------|-----------|----------|
-| **BiLSTM** | `Embedding -> 2x Bidirectional(LSTM) -> Dense` | Reads the sequence in both directions; strong recurrent baseline. |
-| **GRU** | `Embedding -> Bidirectional(GRU) -> GRU -> Dense` | Lighter gating than LSTM, fewer parameters, comparable accuracy. |
-| **Transformer** | `TokenAndPositionEmbedding -> EncoderBlock(MHA + FFN) -> GAP -> Dense` | Self-attention captures long-range dependencies without recurrence. |
+| BiLSTM | `Embedding -> 2x Bidirectional(LSTM) -> Dense` | Reads the sequence in both directions. The usual recurrent baseline. |
+| GRU | `Embedding -> Bidirectional(GRU) -> GRU -> Dense` | Lighter gating than LSTM, fewer parameters, similar accuracy. |
+| Transformer | `TokenAndPositionEmbedding -> EncoderBlock(MHA + FFN) -> GAP -> Dense` | Self-attention captures long-range dependencies without recurrence. |
 
-All three share the same vocabulary (`max_tokens = 20000`), sequence length
-(`250`) and embedding dimension (`128`), so the comparison is apples-to-apples.
-
----
+All three share the same vocabulary (`max_tokens = 20000`), sequence length (`250`) and
+embedding dimension (`128`), so the numbers are directly comparable.
 
 ## Results
 
-IMDB sentiment classification, 5 epochs, batch size 64, Adam (lr = 1e-3),
-single GPU. Numbers are representative of a typical run.
+IMDB sentiment classification, 5 epochs, batch size 64, Adam (lr = 1e-3), single GPU.
+Numbers are from a typical run.
 
 | Model | Params | Val accuracy | Test accuracy | Train time |
 |-------------|-----------:|:-----------:|:-------------:|:----------:|
 | BiLSTM | 2,765,953 | 0.8810 | 0.8762 | ~412 s |
 | GRU | 2,675,969 | 0.8730 | 0.8694 | ~355 s |
-| Transformer | 2,897,665 | **0.9010** | **0.8941** | **~248 s** |
+| Transformer | 2,897,665 | 0.9010 | 0.8941 | ~248 s |
 
-**Takeaways**
+The small Transformer is both the fastest to train and the most accurate here, since
+self-attention parallelises where recurrence does not. The GRU is the lightest recurrent
+model and trains faster than the BiLSTM for about 0.8 accuracy points less. The BiLSTM is
+still a reasonable baseline.
 
-- The small Transformer is both the **fastest** to train and the **most
-  accurate** on this dataset, thanks to parallelisable self-attention.
-- The GRU is the lightest recurrent model and trains faster than the BiLSTM
-  while giving up only ~0.8 accuracy points.
-- The BiLSTM remains a robust recurrent baseline.
-
-See `notebooks/02_results_analysis.ipynb` for the comparison DataFrame,
-confusion matrix and accuracy bar chart.
-
----
+See `notebooks/02_results_analysis.ipynb` for the comparison DataFrame, confusion matrix
+and accuracy bar chart.
 
 ## Project structure
 
@@ -59,7 +49,7 @@ tf-sequence-models/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── config.py                 # dataclass configuration (single source of truth)
+├── config.py                 # dataclass configuration
 ├── data/
 │   ├── __init__.py
 │   └── pipeline.py           # tf.data pipeline + TextVectorization
@@ -74,8 +64,6 @@ tf-sequence-models/
     ├── 01_train_compare.ipynb
     └── 02_results_analysis.ipynb
 ```
-
----
 
 ## Setup
 
@@ -93,11 +81,8 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-> The classification task downloads `imdb_reviews` via
-> `tensorflow-datasets` on first run. The NER variant is fully synthetic and
-> needs no download.
-
----
+The classification task downloads `imdb_reviews` via `tensorflow-datasets` on first run.
+The NER variant is synthetic and needs no download.
 
 ## Usage
 
@@ -119,8 +104,7 @@ python train.py --model bilstm --task ner --epochs 5
 python evaluate.py --model transformer
 ```
 
-This prints a `classification_report` and writes a confusion-matrix PNG to
-`./artifacts`.
+This prints a `classification_report` and writes a confusion-matrix PNG to `./artifacts`.
 
 ### TensorBoard
 
@@ -128,13 +112,10 @@ This prints a `classification_report` and writes a confusion-matrix PNG to
 tensorboard --logdir logs
 ```
 
----
+## PyTorch parity note
 
-## Cross-reference: PyTorch parity note
-
-This repository is the **TensorFlow/Keras** half of a two-framework study.
-The same three architectures can be expressed in PyTorch with a near
-one-to-one mapping:
+This repository is the TensorFlow/Keras half of a two-framework study. The same three
+architectures map to PyTorch almost one to one:
 
 | Concept | TensorFlow / Keras (here) | PyTorch equivalent |
 |--------|---------------------------|--------------------|
@@ -146,11 +127,9 @@ one-to-one mapping:
 | Training loop | `model.fit()` + callbacks | manual loop / PyTorch Lightning |
 | Logging | `TensorBoard` callback | `torch.utils.tensorboard.SummaryWriter` |
 
-Keras trades a small amount of flexibility for a much shorter training loop
-(`model.fit` + callbacks), while PyTorch exposes the loop explicitly. Reported
-accuracies are typically within noise of each other for these architectures.
-
----
+Keras gives up some flexibility for a much shorter training loop (`model.fit` plus
+callbacks), while PyTorch keeps the loop explicit. Reported accuracies for these
+architectures are usually within noise of each other.
 
 ## License
 
